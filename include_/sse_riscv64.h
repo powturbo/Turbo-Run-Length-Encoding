@@ -143,10 +143,10 @@ static inline __m128 _mm_castsi128_ps(__m128i v) {  return vf32(v); }
   #endif
 
 // ---  Shift -----------------------------------------------------------------------------------------------------------------------------
-#define _mm_slli_epi8(   _v_,_m_)               u8v( __riscv_vsll_vx_u8m1( vu8( _v_), _m_,16))
-#define _mm_slli_epi16(  _v_,_m_)               u16v(__riscv_vsll_vx_u16m1(vu16(_v_), _m_, 8))
-#define _mm_slli_epi32(  _v_,_m_)               u32v(__riscv_vsll_vx_u32m1(vu32(_v_), _m_, 4))
-#define _mm_slli_epi64(  _v_,_m_)               u64v(__riscv_vsll_vx_u64m1(vu64(_v_), _m_, 2))
+static inline __m128i _mm_slli_epi8( __m128i v, int m) { return (unsigned)m >=  8 ? u8v( __riscv_vmv_v_x_u8m1( 0, 16)) : u8v( __riscv_vsll_vx_u8m1( vu8( v), (size_t)m, 16)); }
+static inline __m128i _mm_slli_epi16(__m128i v, int m) { return (unsigned)m >= 16 ? u16v(__riscv_vmv_v_x_u16m1(0,  8)) : u16v(__riscv_vsll_vx_u16m1(vu16(v), (size_t)m,  8)); }
+static inline __m128i _mm_slli_epi32(__m128i v, int m) { return (unsigned)m >= 32 ? u32v(__riscv_vmv_v_x_u32m1(0,  4)) : u32v(__riscv_vsll_vx_u32m1(vu32(v), (size_t)m,  4)); }
+static inline __m128i _mm_slli_epi64(__m128i v, int m) { return (unsigned)m >= 64 ? u64v(__riscv_vmv_v_x_u64m1(0,  2)) : u64v(__riscv_vsll_vx_u64m1(vu64(v), (size_t)m,  2)); }
 //#define _mm_slli_si128( _v_, _c_)               i8v((_c_) >= 16 ? __riscv_vmv_v_x_i8m1(0, 16) : ((_c_) <= 0  ? vi8(_v_) : __riscv_vslideup_vx_i8m1(__riscv_vmv_v_x_i8m1(0, 16), vi8(_v_), (_c_), 16))) 
 static inline __m128i _mm_slli_si128(__m128i v, int imm) {
   if(__builtin_constant_p(imm)) { if (imm <= 0)  return v; if (imm >= 16) return u8v(__riscv_vmv_v_x_u8m1(0, 16)); }
@@ -156,16 +156,20 @@ static inline __m128i _mm_slli_si128(__m128i v, int imm) {
 #define  mm_slli_epi8(   _v_,_c_)               _mm_slli_epi8( _v_,_c_)
 #define  mm_slli_epi16(  _v_,_c_)               _mm_slli_epi16(_v_,_c_) 
 #define  mm_slli_epi32(  _v_,_c_)               _mm_slli_epi32(_v_,_c_)  
-#define  mm_slli_epi64(  _v_,_c_)               _mm_slli_epi8( _v_,_c_)  
+#define  mm_slli_epi64(  _v_,_c_)               _mm_slli_epi64(_v_,_c_)  
 #define  mm_slli_si128(  _v_,_c_)               _mm_slli_si128(_v_,_c_)  
 
-#define _mm_srli_epi8(   _v_,_m_)               u8v( __riscv_vsrl_vx_u8m1( vu8(_v_),  _m_,16))
-#define _mm_srli_epi16(  _v_,_m_)               u16v(__riscv_vsrl_vx_u16m1(vu16(_v_), _m_, 8))
-#define _mm_srli_epi32(  _v_,_m_)               u32v(__riscv_vsrl_vx_u32m1(vu32(_v_), _m_, 4))
-#define _mm_srli_epi64(  _v_,_m_)               u64v(__riscv_vsrl_vx_u64m1(vu64(_v_), _m_, 2))
-#define _mm_srli_si128(  _v_,_c_)               u8v(__riscv_vslidedown_vx_u8m1(vu8(_v_), _c_,16))
+static inline __m128i _mm_srli_epi8( __m128i v, int m) { return (unsigned)m >=  8 ? u8v( __riscv_vmv_v_x_u8m1( 0, 16)) : u8v( __riscv_vsrl_vx_u8m1( vu8( v), (size_t)m, 16)); }
+static inline __m128i _mm_srli_epi16(__m128i v, int m) { return (unsigned)m >= 16 ? u16v(__riscv_vmv_v_x_u16m1(0,  8)) : u16v(__riscv_vsrl_vx_u16m1(vu16(v), (size_t)m,  8)); }
+static inline __m128i _mm_srli_epi32(__m128i v, int m) { return (unsigned)m >= 32 ? u32v(__riscv_vmv_v_x_u32m1(0,  4)) : u32v(__riscv_vsrl_vx_u32m1(vu32(v), (size_t)m,  4)); }
+static inline __m128i _mm_srli_epi64(__m128i v, int m) { return (unsigned)m >= 64 ? u64v(__riscv_vmv_v_x_u64m1(0,  2)) : u64v(__riscv_vsrl_vx_u64m1(vu64(v), (size_t)m,  2)); }
+static inline __m128i _mm_srli_si128(__m128i v, int imm) {
+  if (imm <= 0)  return v;
+  if (imm >= 16) return u8v(__riscv_vmv_v_x_u8m1(0, 16));
+  return u8v(__riscv_vslidedown_vx_u8m1_tu(__riscv_vmv_v_x_u8m1(0, 16), vu8(v), (size_t)imm, (size_t)(16 - imm)));
+}
 
-#define  mm_srli_epi16(  _v_,_c_)               _mm_srli_epi8( _v_,_c_)  
+#define  mm_srli_epi8(   _v_,_c_)               _mm_srli_epi8( _v_,_c_)  
 #define  mm_srli_epi16(  _v_,_c_)               _mm_srli_epi16(_v_,_c_)  
 #define  mm_srli_epi32(  _v_,_c_)               _mm_srli_epi32(_v_,_c_)  
 #define  mm_srli_epi64(  _v_,_c_)               _mm_srli_epi64(_v_,_c_)

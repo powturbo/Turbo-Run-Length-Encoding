@@ -162,4 +162,3 @@ for more info, see also: [Entropy Coding Benchmark](https://sites.google.com/sit
   - [Entropy Coder Benchmark](https://sites.google.com/site/powturbo/entropy-coder)
 
 Last update: 12 APR 2026
-

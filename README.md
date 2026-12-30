@@ -161,4 +161,4 @@ for more info, see also: [Entropy Coding Benchmark](https://sites.google.com/sit
   - [Understanding Compression inl. Run Length Encoding](http://file.allitebooks.com/20160805/Understanding%20Compression.pdf)
   - [Entropy Coder Benchmark](https://sites.google.com/site/powturbo/entropy-coder)
 
-Last update: 12 APR 2026
+Last update: 30 DEC 2026
